@@ -6,9 +6,11 @@ from PIL import Image
 import gdown
 import os
 
+# Page configuration
 st.set_page_config(
     page_title="Plant Disease Detection",
-    page_icon="🌿"
+    page_icon="🌿",
+    layout="centered"
 )
 
 st.title("Plant Disease Detection 🌿")
@@ -22,58 +24,108 @@ MODEL_PATH = "plant_disease_model.keras"
 @st.cache_resource
 def load_model():
 
+    # Download model if it doesn't exist
     if not os.path.exists(MODEL_PATH):
+
         url = f"https://drive.google.com/uc?id={FILE_ID}"
 
-        with st.spinner("Downloading trained model..."):
+        with st.spinner("Downloading trained model... Please wait."):
+
             output = gdown.download(
                 url,
                 MODEL_PATH,
-                quiet=False,
-                fuzzy=True
+                quiet=False
             )
 
-        if output is None:
-            raise RuntimeError("Model download failed. Check Google Drive sharing permissions.")
+        if output is None or not os.path.exists(MODEL_PATH):
+            raise RuntimeError(
+                "Model download failed. Check Google Drive sharing permissions."
+            )
 
-    return tf.keras.models.load_model(MODEL_PATH)
+    # Load trained model
+    model = tf.keras.models.load_model(MODEL_PATH)
 
+    return model
+
+
+# Load model safely
 try:
     model = load_model()
-    st.success("Model loaded successfully!")
+    st.success("Model loaded successfully! ✅")
 
 except Exception as e:
     st.error(f"Error loading model: {e}")
     st.stop()
 
+
 # Class names
 class_names = ["Healthy", "Powdery", "Rust"]
 
-# Upload image
+
+# Image upload
 uploaded_file = st.file_uploader(
     "Upload a plant leaf image",
     type=["jpg", "jpeg", "png"]
 )
 
-if uploaded_file:
+
+# Prediction
+if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    st.image(image, caption="Uploaded Leaf", width=300)
+    st.image(
+        image,
+        caption="Uploaded Plant Leaf",
+        width=300
+    )
 
-    resized_image = image.resize((224, 224))
+    if st.button("Predict Disease 🌱"):
 
-    image_array = np.array(resized_image, dtype=np.float32)
-    image_array = np.expand_dims(image_array, axis=0)
+        with st.spinner("Analyzing leaf image..."):
 
-    if st.button("Predict"):
+            # Resize image
+            resized_image = image.resize((224, 224))
 
-        prediction = model.predict(image_array)
+            # Convert image to array
+            image_array = np.array(
+                resized_image,
+                dtype=np.float32
+            )
 
-        index = np.argmax(prediction[0])
+            # Add batch dimension
+            image_array = np.expand_dims(
+                image_array,
+                axis=0
+            )
 
-        confidence = prediction[0][index] * 100
+            # Model prediction
+            prediction = model.predict(image_array)
 
-        st.success(f"Prediction: {class_names[index]}")
+            # Get predicted class
+            index = np.argmax(prediction[0])
 
-        st.write(f"Confidence: {confidence:.2f}%")
+            confidence = prediction[0][index] * 100
+
+            # Display result
+            st.success(
+                f"Prediction: {class_names[index]}"
+            )
+
+            st.metric(
+                "Confidence",
+                f"{confidence:.2f}%"
+            )
+
+            # Display all class probabilities
+            st.subheader("Prediction Details")
+
+            for i, name in enumerate(class_names):
+
+                st.write(
+                    f"{name}: {prediction[0][i] * 100:.2f}%"
+                )
+
+                st.progress(
+                    float(prediction[0][i])
+                )
