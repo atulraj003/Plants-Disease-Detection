@@ -6,123 +6,186 @@ from PIL import Image
 import gdown
 import os
 
-# ---------------- PAGE CONFIG ----------------
+# =====================================================
+# PAGE CONFIGURATION
+# =====================================================
 
 st.set_page_config(
-    page_title="PlantCare AI | Disease Detection",
+    page_title="PlantCare AI",
     page_icon="🌿",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# ---------------- CUSTOM CSS ----------------
+# =====================================================
+# PREMIUM UI DESIGN
+# =====================================================
 
 st.markdown("""
 <style>
 
+/* Main background */
 .stApp {
-    background: linear-gradient(135deg, #071b13, #102d20, #0b2017);
-    color: #f1f8f3;
+    background:
+        radial-gradient(ellipse at 10% 0%, #174d35 0%, transparent 40%),
+        radial-gradient(ellipse at 90% 100%, #163d2d 0%, transparent 40%),
+        #081811;
+    color: #eff8f0;
+}
+
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
 }
 
 header[data-testid="stHeader"] {
     background: transparent;
 }
 
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-    max-width: 1200px;
-}
-
+/* Hero section */
 .hero {
-    background: linear-gradient(120deg, #164e35, #26734b);
-    padding: 40px;
-    border-radius: 22px;
+    background: linear-gradient(125deg, #1b6841, #0c3625);
+    border: 1px solid rgba(139,222,163,0.3);
+    border-radius: 26px;
+    padding: 45px;
     margin-bottom: 30px;
-    border: 1px solid #3d8b60;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
 }
 
 .hero h1 {
     color: white;
-    font-size: 42px;
-    margin-bottom: 10px;
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
 }
 
 .hero p {
-    color: #d5efdc;
+    color: #c9ead3;
     font-size: 17px;
+    line-height: 1.7;
 }
 
+.hero-tag {
+    display: inline-block;
+    background: rgba(180,255,200,0.12);
+    border: 1px solid rgba(180,255,200,0.3);
+    color: #b9f5c8;
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+/* Section titles */
 .section-title {
-    color: #a7e8b7;
-    font-size: 25px;
-    font-weight: 700;
-    margin-top: 20px;
+    color: #9be6b0;
+    font-size: 27px;
+    font-weight: 750;
+    margin-top: 25px;
+    margin-bottom: 20px;
 }
 
+/* Information cards */
 .info-card {
-    background: #163a29;
-    border: 1px solid #326447;
-    border-radius: 16px;
-    padding: 22px;
-    min-height: 135px;
-    margin-bottom: 15px;
+    background: linear-gradient(145deg, #1f4b34, #112f21);
+    border: 1px solid rgba(139,222,163,0.2);
+    border-radius: 20px;
+    padding: 25px;
+    min-height: 145px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
 }
 
 .info-card h3 {
-    color: #b7efc4;
-    font-size: 20px;
+    color: #a9efbb;
+    font-size: 21px;
 }
 
 .info-card p {
-    color: #d6e9dc;
-    font-size: 15px;
+    color: #d2e8d8;
+    line-height: 1.7;
 }
 
+/* Result card */
 .result-card {
-    background: linear-gradient(120deg, #164e35, #205f40);
-    border: 1px solid #62a879;
-    border-radius: 18px;
-    padding: 28px;
+    background: linear-gradient(135deg, #176b43, #10452e);
+    border: 1px solid rgba(146,241,172,0.4);
+    border-radius: 23px;
+    padding: 30px;
     margin-top: 20px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2);
 }
 
 .result-card h2 {
-    color: #ffffff;
+    color: white;
+    font-size: 30px;
 }
 
+.result-card h3 {
+    color: #b5f5c7;
+    font-size: 23px;
+}
+
+.result-card p {
+    color: #d4efdc;
+}
+
+/* Upload section */
+div[data-testid="stFileUploader"] {
+    background: rgba(28,75,50,0.55);
+    border: 1px dashed #78d89b;
+    border-radius: 20px;
+    padding: 22px;
+}
+
+/* Buttons */
 .stButton > button {
-    background: linear-gradient(90deg, #239653, #43b66c);
+    background: linear-gradient(110deg, #269b5d, #55c77b);
     color: white;
-    border: none;
-    border-radius: 12px;
-    padding: 12px 25px;
-    font-size: 17px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 13px 24px;
+    font-size: 16px;
     font-weight: 700;
-    width: 100%;
-    transition: 0.3s;
+    box-shadow: 0 6px 20px rgba(36,166,94,0.22);
+    transition: all 0.25s ease;
 }
 
 .stButton > button:hover {
-    background: #52c77d;
+    background: linear-gradient(110deg, #35b76e, #70dc91);
     color: white;
-    border: none;
-    transform: translateY(-2px);
+    border-color: #a3efb8;
+    transform: translateY(-3px);
 }
 
-div[data-testid="stFileUploader"] {
-    background: #163a29;
-    border: 1px dashed #66b77e;
-    border-radius: 15px;
-    padding: 20px;
-}
-
+/* Metrics */
 div[data-testid="stMetric"] {
-    background: #163a29;
-    padding: 18px;
-    border-radius: 14px;
-    border: 1px solid #326447;
+    background: rgba(24,67,44,0.8);
+    border: 1px solid rgba(139,222,163,0.2);
+    border-radius: 18px;
+    padding: 22px;
+}
+
+/* Uploaded images */
+div[data-testid="stImage"] img {
+    border-radius: 18px;
+    border: 1px solid rgba(139,222,163,0.2);
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #102e20, #081a12);
+    border-right: 1px solid rgba(139,222,163,0.15);
+}
+
+/* Dividers */
+hr {
+    border-color: rgba(139,222,163,0.18);
+}
+
+/* Progress */
+.stProgress > div > div > div {
+    background: linear-gradient(90deg, #269b5d, #83e5a0);
 }
 
 footer {
@@ -133,7 +196,9 @@ footer {
 """, unsafe_allow_html=True)
 
 
-# ---------------- MODEL CONFIGURATION ----------------
+# =====================================================
+# MODEL CONFIGURATION
+# =====================================================
 
 FILE_ID = "19i1cWKDzs03E-tdO84Dr0d8bj7pfpYNM"
 MODEL_PATH = "plant_disease_model.keras"
@@ -141,13 +206,27 @@ MODEL_PATH = "plant_disease_model.keras"
 class_names = ["Healthy", "Powdery", "Rust"]
 
 disease_info = {
-    "Healthy": "Your uploaded leaf appears healthy. No disease was detected by the model.",
-    "Powdery": "Powdery mildew is a fungal disease that can cause white powder-like patches on leaves.",
-    "Rust": "Rust disease is a fungal infection that can produce orange, yellow or brown spots on leaves."
+    "Healthy": {
+        "description": "Your leaf was classified as healthy by the AI model.",
+        "advice": "Continue regular watering, proper sunlight and routine plant monitoring.",
+        "icon": "🟢"
+    },
+    "Powdery": {
+        "description": "The model detected a pattern associated with Powdery Mildew.",
+        "advice": "Improve airflow, avoid excessive leaf wetness and monitor affected plants.",
+        "icon": "⚪"
+    },
+    "Rust": {
+        "description": "The model detected a pattern associated with Rust disease.",
+        "advice": "Remove severely affected leaves where appropriate and avoid overhead watering.",
+        "icon": "🟠"
+    }
 }
 
 
-# ---------------- LOAD MODEL ----------------
+# =====================================================
+# LOAD MODEL
+# =====================================================
 
 @st.cache_resource
 def load_model():
@@ -156,7 +235,7 @@ def load_model():
 
         url = f"https://drive.google.com/uc?id={FILE_ID}"
 
-        with st.spinner("Downloading AI model..."):
+        with st.spinner("Downloading trained AI model..."):
 
             output = gdown.download(
                 url,
@@ -165,24 +244,33 @@ def load_model():
             )
 
         if output is None or not os.path.exists(MODEL_PATH):
-            raise RuntimeError("Model download failed. Check Google Drive permissions.")
+            raise RuntimeError(
+                "Model download failed. Check Google Drive sharing permissions."
+            )
 
-    return tf.keras.models.load_model(MODEL_PATH)
+    model = tf.keras.models.load_model(MODEL_PATH)
+
+    if model.output_shape[-1] != len(class_names):
+        raise ValueError("Model output does not match the three configured classes.")
+
+    return model
 
 
-# ---------------- SIDEBAR ----------------
+# =====================================================
+# SIDEBAR
+# =====================================================
 
 with st.sidebar:
 
-    st.markdown("## 🌿 PlantCare AI")
+    st.markdown("# 🌿 PlantCare AI")
+
+    st.caption("SMART AGRICULTURE TECHNOLOGY")
 
     st.markdown("---")
 
-    st.markdown("### Navigation")
-
     page = st.radio(
-        "Select Page",
-        ["Disease Detection", "About Project"]
+        "NAVIGATION",
+        ["🏠 Disease Detection", "ℹ️ About Project"]
     )
 
     st.markdown("---")
@@ -190,26 +278,47 @@ with st.sidebar:
     st.markdown("### Supported Classes")
 
     st.markdown("🟢 Healthy")
-    st.markdown("⚪ Powdery Mildew")
+    st.markdown("⚪ Powdery")
     st.markdown("🟠 Rust")
 
     st.markdown("---")
 
-    st.caption("AI-powered Plant Disease Detection")
+    st.markdown("### Technology")
+
+    st.caption("TensorFlow • CNN • Python • Streamlit")
+
+    st.markdown("---")
+
+    st.caption("Developed by Atul Raj")
 
 
-# ---------------- HERO SECTION ----------------
+# =====================================================
+# HERO SECTION
+# =====================================================
 
 st.markdown("""
 <div class="hero">
-    <h1>🌿 PlantCare AI</h1>
-    <p>Intelligent Plant Disease Detection Using Deep Learning</p>
-    <p>Upload a leaf image and let AI analyze its health.</p>
+
+    <div class="hero-tag">
+        ✦ AI POWERED AGRICULTURE
+    </div>
+
+    <h1>PlantCare AI 🌿</h1>
+
+    <p>
+        Intelligent Plant Disease Detection
+        <br>
+        Protect your plants with the power of Deep Learning.
+        Upload a leaf image and discover its health condition.
+    </p>
+
 </div>
 """, unsafe_allow_html=True)
 
 
-# ---------------- LOAD MODEL ----------------
+# =====================================================
+# LOAD MODEL SAFELY
+# =====================================================
 
 try:
     model = load_model()
@@ -219,25 +328,29 @@ except Exception as e:
     st.stop()
 
 
-# ---------------- DISEASE DETECTION PAGE ----------------
+# =====================================================
+# DISEASE DETECTION
+# =====================================================
 
-if page == "Disease Detection":
+if page == "🏠 Disease Detection":
 
     st.markdown(
-        '<div class="section-title">🔍 Analyze Your Plant</div>',
+        '<div class="section-title">🔍 Plant Health Analysis</div>',
         unsafe_allow_html=True
     )
 
-    st.write("Upload a clear image of a plant leaf to get a prediction.")
+    st.write(
+        "Upload a clear plant leaf image to analyze its condition."
+    )
 
-    col1, col2 = st.columns([1, 1], gap="large")
+    col1, col2 = st.columns([1.1, 0.9], gap="large")
 
     with col1:
 
-        st.markdown("### 📤 Upload Leaf Image")
+        st.markdown("### 📤 Upload Your Leaf")
 
         uploaded_file = st.file_uploader(
-            "Choose an image",
+            "Choose a plant leaf image",
             type=["jpg", "jpeg", "png"]
         )
 
@@ -247,69 +360,90 @@ if page == "Disease Detection":
 
             st.image(
                 image,
-                caption="Uploaded Plant Leaf",
+                caption="Your Uploaded Plant Leaf",
                 use_container_width=True
             )
 
         else:
 
-            st.info("Upload a JPG, JPEG or PNG image to begin.")
+            st.markdown("""
+            <div class="info-card">
+                <h3>🌱 Ready for Analysis?</h3>
+                <p>
+                    Upload a leaf photograph to get started.
+                    For better results, use a clear image with
+                    good lighting and a visible leaf surface.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
 
     with col2:
 
-        st.markdown("### 🌱 AI Prediction")
+        st.markdown("### 🧠 AI Analysis")
 
         st.markdown("""
         <div class="info-card">
             <h3>How it works</h3>
-            <p>1. Upload a plant leaf image.</p>
-            <p>2. Our trained CNN model analyzes the image.</p>
-            <p>3. Get the predicted disease and confidence score.</p>
+            <p>① Upload a plant leaf photograph.</p>
+            <p>② CNN model analyzes visual features.</p>
+            <p>③ Get the predicted class and confidence.</p>
+            <p>④ View class-wise prediction probabilities.</p>
         </div>
         """, unsafe_allow_html=True)
 
         if uploaded_file:
 
-            if st.button("🔬 Detect Plant Disease"):
+            if st.button("🔬 Analyze Plant Leaf", use_container_width=True):
 
-                with st.spinner("Analyzing your plant leaf..."):
+                with st.spinner("AI is analyzing your leaf..."):
 
-                    resized_image = image.resize((224, 224))
+                    try:
 
-                    image_array = np.array(
-                        resized_image,
-                        dtype=np.float32
-                    )
+                        resized_image = image.resize((224, 224))
 
-                    image_array = np.expand_dims(
-                        image_array,
-                        axis=0
-                    )
+                        image_array = np.array(
+                            resized_image,
+                            dtype=np.float32
+                        )
 
-                    prediction = model.predict(
-                        image_array,
-                        verbose=0
-                    )
+                        image_array = np.expand_dims(
+                            image_array,
+                            axis=0
+                        )
 
-                    probabilities = prediction[0]
+                        prediction = model.predict(
+                            image_array,
+                            verbose=0
+                        )
 
-                    if len(probabilities) != len(class_names):
-                        st.error("Model output does not match the three configured classes.")
-                        st.stop()
+                        probabilities = prediction[0]
 
-                    index = np.argmax(probabilities)
+                        if len(probabilities) != len(class_names):
+                            raise ValueError("Unexpected model output shape.")
 
-                    predicted_class = class_names[index]
+                        if not np.all(np.isfinite(probabilities)):
+                            raise ValueError("Model returned invalid prediction values.")
 
-                    confidence = float(probabilities[index]) * 100
+                        index = int(np.argmax(probabilities))
 
-                    st.session_state["result"] = {
-                        "class": predicted_class,
-                        "confidence": confidence,
-                        "probabilities": probabilities.tolist()
-                    }
+                        predicted_class = class_names[index]
 
-    # ---------------- RESULT SECTION ----------------
+                        confidence = float(probabilities[index]) * 100
+
+                        st.session_state["result"] = {
+                            "class": predicted_class,
+                            "confidence": confidence,
+                            "probabilities": probabilities.tolist()
+                        }
+
+                    except Exception as e:
+
+                        st.error(f"Prediction failed: {e}")
+
+
+    # =================================================
+    # RESULTS
+    # =================================================
 
     if "result" in st.session_state:
 
@@ -318,61 +452,68 @@ if page == "Disease Detection":
         st.markdown("---")
 
         st.markdown(
-            '<div class="section-title">📊 Analysis Results</div>',
+            '<div class="section-title">📊 Detection Results</div>',
             unsafe_allow_html=True
         )
 
-        result_col1, result_col2 = st.columns(2)
+        r1, r2 = st.columns([1, 1], gap="large")
 
-        with result_col1:
+        with r1:
+
+            info = disease_info[result["class"]]
 
             st.markdown(
                 f"""
                 <div class="result-card">
-                    <h2>🌿 {result['class']}</h2>
-                    <p>Predicted Plant Condition</p>
+                    <p>AI PREDICTION</p>
+                    <h2>{info['icon']} {result['class']}</h2>
                     <h3>{result['confidence']:.2f}% Confidence</h3>
+                    <p>{info['description']}</p>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
 
-        with result_col2:
+        with r2:
 
             st.metric(
                 "Prediction Confidence",
                 f"{result['confidence']:.2f}%"
             )
 
-            st.write(disease_info[result["class"]])
+            st.markdown("### 🌱 Recommended Care")
+
+            st.write(info["advice"])
 
         st.markdown("### Class-wise Probability")
 
         for i, name in enumerate(class_names):
 
-            probability = result["probabilities"][i]
+            probability = float(result["probabilities"][i])
 
             st.write(f"**{name}** — {probability * 100:.2f}%")
 
             st.progress(
-                min(max(float(probability), 0.0), 1.0)
+                min(max(probability, 0.0), 1.0)
             )
 
         st.caption(
-            "Note: Predictions are model estimates and should be verified "
-            "before making plant treatment decisions."
+            "AI predictions are estimates, not definitive diagnoses. "
+            "Verify results before taking treatment decisions."
         )
 
-        if st.button("🔄 Analyze Another Image"):
+        if st.button("🔄 Analyze Another Leaf"):
 
             del st.session_state["result"]
 
             st.rerun()
 
 
-# ---------------- ABOUT PROJECT PAGE ----------------
+# =====================================================
+# ABOUT PROJECT
+# =====================================================
 
-elif page == "About Project":
+elif page == "ℹ️ About Project":
 
     st.markdown(
         '<div class="section-title">About PlantCare AI</div>',
@@ -380,21 +521,25 @@ elif page == "About Project":
     )
 
     st.write("""
-    PlantCare AI is a deep learning-based application designed
-    to identify plant leaf conditions through image classification.
+    PlantCare AI is a Deep Learning-based application
+    that classifies plant leaf images into three categories.
+    It aims to make preliminary plant health analysis
+    accessible through an easy-to-use web interface.
     """)
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
+
         st.markdown("""
         <div class="info-card">
             <h3>🧠 Deep Learning</h3>
-            <p>Uses a trained CNN model for image classification.</p>
+            <p>CNN-based image classification for plant leaf analysis.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with c2:
+
         st.markdown("""
         <div class="info-card">
             <h3>⚙️ TensorFlow</h3>
@@ -403,10 +548,11 @@ elif page == "About Project":
         """, unsafe_allow_html=True)
 
     with c3:
+
         st.markdown("""
         <div class="info-card">
-            <h3>🌱 Three Classes</h3>
-            <p>Healthy, Powdery and Rust.</p>
+            <h3>🌿 Three Classes</h3>
+            <p>Healthy, Powdery and Rust classification.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -417,34 +563,50 @@ elif page == "About Project":
     st.write("""
     - Python
     - TensorFlow / Keras
+    - Convolutional Neural Networks (CNN)
     - NumPy
     - Pillow
     - Streamlit
-    - Deep Learning / CNN
     """)
 
     st.markdown("---")
 
-    st.markdown("### Project Developer")
+    st.markdown("### 👨‍💻 Project Developer")
 
     st.markdown("""
     **Atul Raj**
+
+    Mechatronics & Automation Engineering
 
     Plant Disease Detection using Deep Learning.
     """)
 
 
-# ---------------- FOOTER ----------------
+# =====================================================
+# FOOTER
+# =====================================================
 
 st.markdown("---")
 
-st.markdown(
-    """
-    <div style="text-align:center; color:#9dbca7; padding:15px;">
-        🌿 PlantCare AI | Powered by Deep Learning
-        <br>
-        Built with Python, TensorFlow and Streamlit
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div style="
+    text-align:center;
+    color:#a6c9b0;
+    padding:25px;
+    line-height:2;
+">
+    <h3 style="color:#a7e6b5;">🌿 PlantCare AI</h3>
+
+    Intelligent Plant Disease Detection
+
+    <br>
+
+    Built with Python • TensorFlow • Streamlit
+
+    <br>
+
+    <span style="font-size:13px;">
+        Developed by Atul Raj | AI for a Greener Future
+    </span>
+</div>
+""", unsafe_allow_html=True)
